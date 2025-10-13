@@ -6,18 +6,16 @@ import datetime
 from urllib.parse import unquote, quote
 from typing import Optional
 
-# --- BASIC CONFIG ---
 PORT = int(os.environ.get("PORT", "8000"))
-ALLOWED_EXTENSIONS = {".html", ".png", ".pdf"}
+ALLOWED_EXTENSIONS = {".html", ".png", ".pdf", ".jpg"}
 
-# Ensure some common mime types
 mimetypes.init()
 mimetypes.add_type("application/pdf", ".pdf")
 mimetypes.add_type("image/png", ".png")
+mimetypes.add_type("image/jpeg", ".jpg")
 mimetypes.add_type("text/html; charset=utf-8", ".html")
 
 
-# --- HELPERS ---
 def human_readable_size(n: int) -> str:
     """Convert bytes to KB/MB/GB for display."""
     for unit in ["B", "KB", "MB", "GB", "TB"]:
@@ -68,33 +66,39 @@ def directory_listing(req_path: str, abs_dir: str) -> bytes:
         "<head>",
         "<meta charset='utf-8'/>",
         "<meta name='viewport' content='width=device-width, initial-scale=1'/>",
-        "<link rel='preconnect' href='https://fonts.googleapis.com'>",
-        "<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>",
-        "<link href='https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap' rel='stylesheet'>",
-        f"<title>File Browser - {req_path}</title>",
+        f"<title>directory: {req_path}</title>",
         "<style>",
-        "body{margin:0;padding:20px;font-family:'Rubik',sans-serif;background:#FAF6F0;color:#3E2F2F}",
-        "h1{font-size:28px;margin-bottom:8px;color:#7A4E48}",
-        "table{width:100%;border-collapse:collapse;margin-top:12px;background:white;box-shadow:0 4px 16px rgba(0,0,0,.1)}",
-        "th,td{padding:12px;border-bottom:1px solid #EEE}",
-        "th{text-align:left;background:#F4E7E0;color:#6E413B}",
-        "tr:hover{background:#FBF2EE}",
-        "a{text-decoration:none;color:#B84E5E}",
-        "a:hover{text-decoration:underline}",
-        ".up a::before{content:'⬆  '}",
-        ".dir a::before{content:'📁  '}",
-        ".file a::before{content:'📄  '}",
+        "*{margin:0;padding:0;box-sizing:border-box}",
+        "body{font-family:'Courier New',monospace;background:#0a0a0a;color:#00ff41;padding:40px 20px}",
+        ".container{max-width:900px;margin:0 auto}",
+        "h1{font-size:2rem;font-weight:300;margin-bottom:10px;letter-spacing:2px}",
+        ".subtitle{color:#666;font-size:0.9rem;margin-bottom:30px}",
+        "table{width:100%;border-collapse:collapse;margin-top:20px}",
+        "th,td{padding:15px;text-align:left;border-bottom:1px solid #1a1a1a}",
+        "th{color:#00ff41;font-weight:300;letter-spacing:2px;border-bottom:1px solid #00ff41}",
+        "tr:hover{background:#0f0f0f}",
+        "a{color:#00ff41;text-decoration:none;transition:all 0.3s}",
+        "a:hover{color:#fff;text-shadow:0 0 10px rgba(0,255,65,0.5)}",
+        ".up{margin:20px 0;padding:10px;border-left:2px solid #666}",
+        ".up a{color:#666}",
+        ".up a:hover{color:#00ff41}",
+        ".dir::before{content:'[DIR] ';margin-right:8px}",
+        ".file::before{content:'[FILE] ';margin-right:8px}",
+        ".size{color:#666;font-size:0.85rem}",
+        ".modified{color:#666;font-size:0.85rem}",
         "</style>",
         "</head><body>",
-        "<h1>📂 Simple File Browser</h1>",
+        "<div class='container'>",
+        f"<h1>// {req_path}</h1>",
+        "<div class='subtitle'>directory listing, implemented by Ilico Artemie (Faf-231)</div>",
     ]
 
     if req_path != "/":
         parent = req_path.rstrip("/").rsplit("/", 1)[0]
         parent = "/" if not parent else parent + "/"
-        html.append(f"<div class='up'><a href='{quote(parent)}'>Parent Directory</a></div>")
+        html.append(f"<div class='up'><a href='{quote(parent)}'>&larr; parent directory</a></div>")
 
-    html.append("<table><thead><tr><th>Name</th><th>Size</th><th>Modified</th></tr></thead><tbody>")
+    html.append("<table><thead><tr><th>name</th><th>size</th><th>modified</th></tr></thead><tbody>")
 
     for name in items:
         path = os.path.join(abs_dir, name)
@@ -109,11 +113,11 @@ def directory_listing(req_path: str, abs_dir: str) -> bytes:
 
         mtime = datetime.datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d %H:%M")
         html.append(
-            f"<tr class='{row_class}'><td><a href='{href}'>{name}</a></td>"
-            f"<td>{size}</td><td>{mtime}</td></tr>"
+            f"<tr><td class='{row_class}'><a href='{href}'>{name}</a></td>"
+            f"<td class='size'>{size}</td><td class='modified'>{mtime}</td></tr>"
         )
 
-    html.append("</tbody></table></body></html>")
+    html.append("</tbody></table></div></body></html>")
     return "\n".join(html).encode("utf-8")
 
 
@@ -129,22 +133,24 @@ def respond_301(conn, location: str):
 
 
 def respond_404(conn):
-    body = b"""
-    <html><head><title>404 Not Found</title>
+    body = """
+    <html><head><title>404</title>
     <style>
-    body{background:#FAF6F0;color:#B84E5E;font-family:'Rubik',sans-serif;
-         text-align:center;padding-top:100px}
-    h1{font-size:80px;margin:0}
-    p{font-size:20px}
-    a{color:#7A4E48;text-decoration:none}
-    a:hover{text-decoration:underline}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Courier New',monospace;background:#0a0a0a;color:#ff0055;
+         text-align:center;padding-top:100px;min-height:100vh}
+    h1{font-size:80px;margin-bottom:20px;text-shadow:0 0 20px rgba(255,0,85,0.5)}
+    p{font-size:20px;margin:10px;color:#666}
+    a{color:#ff0055;text-decoration:none;border:1px solid #ff0055;
+      padding:10px 20px;display:inline-block;margin-top:30px;transition:all 0.3s}
+    a:hover{background:#ff0055;color:#0a0a0a;box-shadow:0 0 20px rgba(255,0,85,0.5)}
     </style></head>
     <body>
       <h1>404</h1>
-      <p>File not found</p>
-      <p><a href="/">Go Home</a></p>
+      <p>file not found</p>
+      <a href="/">return.home()</a>
     </body></html>
-    """
+    """.encode('utf-8')
     send_response(conn, "404 Not Found", {
         "Content-Type": "text/html; charset=utf-8",
         "Content-Length": str(len(body)),

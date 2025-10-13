@@ -85,36 +85,83 @@
         .flicker {
             animation: flicker 3s infinite;
         }
+        .secret {
+            border-left-color: #ff0055;
+        }
+        .secret .section-title {
+            color: #ff0055;
+        }
+        .secret a {
+            border-color: #ff0055;
+            color: #ff0055;
+        }
+        .secret a:hover {
+            background: #ff0055;
+            color: #0a0a0a;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1 class="flicker">// file.server</h1>
-        <div class="subtitle">Pr Lab 1 implementation by Ilico Artemi c:</div>
+        <div class="subtitle">tcp socket implementation</div>
 
-        <div class="section">
-            <div class="section-title">Educational purpose Image</div>
-            <img src="content/culture.png" alt="licky licky">
+        <div class="section" style="border-left-color: #ff0055;">
+            <div class="section-title" style="color: #ff0055;">fun.fact()</div>
+            <p style="color: #999; line-height: 1.6; font-size: 0.95rem;">
+                The first HTTP status code 418 "I'm a teapot" was created as an April Fools' joke in 1998. 
+                It's defined in RFC 2324 for the Hyper Text Coffee Pot Control Protocol. 
+                <span style="color: #ff0055;">Some servers still support it today.</span>
+            </p>
         </div>
 
         <div class="divider"></div>
 
         <div class="section">
-            <div class="section-title">Secret archive PDF</div>
+            <div class="section-title">gallery</div>
+            <img src="culture.jpg" alt="culture">
+            <p style="color: #666; margin-top: 10px; font-size: 0.85rem;">↑ cultural aesthetics</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+            <div class="section-title">documents.pdf</div>
             <ul>
-                <li><a href="content/my-net-report.pdf">book1.pdf</a></li>
-                <li><a href="content/Secrets of Closing the Sale - PDF Room.pdf">book2.pdf</a></li>
+                <li><a href="BlueAndRed.pdf">BlueAndRed.pdf</a></li>
+                <li><a href="my-net-report.pdf">my-net-report.pdf</a></li>
+                <li><a href="room.pdf">room.pdf</a></li>
             </ul>
         </div>
 
         <div class="divider"></div>
 
         <div class="section">
-            <div class="section-title">test endpoints</div>
+            <div class="section-title">pages</div>
             <ul>
-                <li><a href="nonexistent.txt">404 error</a></li>
-                <li><a href="image.png">image.png</a></li>
-                <li><a href="book1.pdf">book1.pdf</a></li>
+                <li><a href="intelectual.html">intelectual.html</a></li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section secret">
+            <div class="section-title">// classified</div>
+            <ul>
+                <li><a href="topsecret/">topsecret/</a></li>
+            </ul>
+            <p style="color: #ff0055; margin-top: 15px; font-size: 0.85rem;">⚠ restricted access zone</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+            <div class="section-title">test.endpoints()</div>
+            <ul>
+                <li><a href="nonexistent.txt">404.error</a></li>
+                <li><a href="culture.jpg">culture.jpg</a></li>
+                <li><a href="BlueAndRed.pdf">BlueAndRed.pdf</a></li>
             </ul>
         </div>
     </div>
