@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  server:
+    build: .
+    container_name: my-pr-server
+    environment:
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount the content directory for serving files
+      - ./content:/app/content:ro
+      # Mount server.py in case you need to modify it
+      - ./server.py:/app/server.py:ro
+    command: ["python", "server.py", "content"]
+    stdin_open: true
+    tty: true
+
+  client:
+    build: .
+    container_name: my-pr-client
+    entrypoint: ["python", "client.py"]
+    volumes:
+      - ./downloads:/app/downloads
+      - ./client.py:/app/client.py:ro
+    # Use host network mode to access the server container
+    network_mode: "service:server"
+    depends_on:
+      - server

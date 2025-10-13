@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>file.server</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #00ff41;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+        }
+        .section {
+            margin: 40px 0;
+            border-left: 2px solid #00ff41;
+            padding-left: 20px;
+        }
+        .section-title {
+            color: #00ff41;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 300;
+        }
+        img {
+            max-width: 100%;
+            margin: 20px 0;
+            border: 1px solid #00ff41;
+            filter: brightness(0.9) contrast(1.1);
+        }
+        ul {
+            list-style: none;
+        }
+        li {
+            margin: 12px 0;
+        }
+        a {
+            color: #00ff41;
+            text-decoration: none;
+            padding: 8px 16px;
+            display: inline-block;
+            border: 1px solid #00ff41;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+        a:hover {
+            background: #00ff41;
+            color: #0a0a0a;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00ff41, transparent);
+            margin: 50px 0;
+        }
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        .flicker {
+            animation: flicker 3s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="flicker">// file.server</h1>
+        <div class="subtitle">tcp socket implementation</div>
+
+        <div class="section" style="border-left-color: #ff0055;">
+            <div class="section-title" style="color: #ff0055;">fun.fact()</div>
+            <p style="color: #999; line-height: 1.6; font-size: 0.95rem;">
+                The first HTTP status code 418 "I'm a teapot" was created as an April Fools' joke in 1998. 
+                It's defined in RFC 2324 for the Hyper Text Coffee Pot Control Protocol. 
+                <span style="color: #ff0055;">Some servers still support it today.</span>
+            </p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+            <div class="section-title">image</div>
+            <img src="image.png" alt="embedded resource">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+            <div class="section-title">documents</div>
+            <ul>
+                <li><a href="book1.pdf">book1.pdf</a></li>
+                <li><a href="book2.pdf">book2.pdf</a></li>
+                <li><a href="document.pdf">document.pdf</a></li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+            <div class="section-title">directories</div>
+            <ul>
+                <li><a href="subfolder/">subfolder/</a></li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+            <div class="section-title">test endpoints</div>
+            <ul>
+                <li><a href="nonexistent.txt">404 error</a></li>
+                <li><a href="image.png">image.png</a></li>
+                <li><a href="book1.pdf">book1.pdf</a></li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
