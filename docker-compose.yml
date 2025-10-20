@@ -1,28 +1,20 @@
 services:
   server:
     build: .
-    container_name: my-pr-server
+    container_name: lab2-server
     environment:
-      PORT: 8000
+      PORT: 8010
     ports:
-      - "8000:8000"
+      - "8010:8010"
     volumes:
-      # Mount the content directory for serving files
       - ./content:/app/content:ro
-      # Mount server.py in case you need to modify it
-      - ./server.py:/app/server.py:ro
-    command: ["python", "server.py", "content"]
-    stdin_open: true
-    tty: true
+    command: ["python", "/app/server.py", "/app/content"]
 
-  client:
+  requesttest:
     build: .
-    container_name: my-pr-client
-    entrypoint: ["python", "client.py"]
-    volumes:
-      - ./downloads:/app/downloads
-      - ./client.py:/app/client.py:ro
-    # Use host network mode to access the server container
-    network_mode: "service:server"
+    container_name: lab2-requesttest
     depends_on:
       - server
+    volumes:
+      - ./request_test.py:/app/request_test.py:ro
+    entrypoint: ["python", "/app/request_test.py"]

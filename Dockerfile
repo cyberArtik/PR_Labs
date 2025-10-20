@@ -1,4 +1,11 @@
 FROM python:3.12-slim
+
 WORKDIR /app
-COPY server.py client.py ./
-EXPOSE 8000
+
+COPY server.py request_test.py ./ 
+
+COPY content ./content
+
+EXPOSE 8010
+
+CMD ["python", "server.py", "content"]
