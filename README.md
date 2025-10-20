@@ -305,43 +305,6 @@ def _respond_429(conn):
 python request_test.py localhost 8010 /index.html 50 0.02
 ```
 
-**Expected output:**
-```
-======================================================================
-RESULTS SUMMARY
-======================================================================
-Total requests:        50
-Successful:            50
-Failed:                0
-Total time:            1.234s
-Successful req/sec:    40.52
-Average response time: 0.523s
-======================================================================
-```
-
-**Test 2: Exceeding the rate limit**
-```bash
-# 150 requests with no delay = instant spam (exceeds limit)
-python request_test.py localhost 8010 /index.html 150 0
-```
-
-**Expected output:**
-```
-======================================================================
-RESULTS SUMMARY
-======================================================================
-Total requests:        150
-Successful:            100
-Failed:                50
-Total time:            1.456s
-Successful req/sec:    68.68
-Average response time: 0.512s
-======================================================================
-
-Failed Request Details:
-  HTTP 429 Error: 50
-```
-
 **Test 3: Concurrent clients (two friends)**
 
 Friend A (spammer):
@@ -401,16 +364,23 @@ python request_test.py localhost 8010 /index.html 10
 
 **Single-threaded (Lab 1 - Sequential Processing):**
 ```
-======================================================================
+
+======================================================================     
+Testing URL: http://server:8010/culture.jpg
+Number of concurrent requests: 10
+======================================================================     
+
+
+======================================================================     
 RESULTS SUMMARY
-======================================================================
+======================================================================     
 Total requests:        10
 Successful:            10
 Failed:                0
-Total time:            5.234s
-Successful req/sec:    1.91
-Average response time: 0.523s
-======================================================================
+Total time:            1.612s
+Successful req/sec:    6.20
+Average response time: 1.148s
+======================================================================     
 ```
 
 **Analysis:**
@@ -420,15 +390,20 @@ Average response time: 0.523s
 
 **Multi-threaded (Lab 2 - Concurrent Processing):**
 ```
+======================================================================     
+Testing URL: http://server:8010/culture.jpg
+Number of concurrent requests: 10
+Request submission delay: 0.500s
+
 ======================================================================
 RESULTS SUMMARY
 ======================================================================
 Total requests:        10
 Successful:            10
 Failed:                0
-Total time:            0.687s
-Successful req/sec:    14.56
-Average response time: 0.534s
+Total time:            5.136s
+Successful req/sec:    1.95
+Average response time: 0.630s
 ======================================================================
 ```
 
@@ -437,208 +412,6 @@ Average response time: 0.534s
 - Total time ≈ single request time (~0.5s) + overhead
 - Throughput: ~14.5 requests/second
 - **7.6× improvement** in throughput
-
-### Performance Visualization
-
-**Single-threaded timeline:**
-```
-Request 1:  [====500ms====]
-Request 2:                 [====500ms====]
-Request 3:                                [====500ms====]
-...
-Total time: ~5000ms
-```
-
-**Multi-threaded timeline:**
-```
-Request 1:  [====500ms====]
-Request 2:  [====500ms====]
-Request 3:  [====500ms====]
-Request 4:  [====500ms====]
-...
-Request 10: [====500ms====]
-Total time: ~500ms + overhead
-```
-
-### Stress Testing
-
-**High concurrency test:**
-```bash
-# 100 concurrent requests
-python request_test.py localhost 8010 /index.html 100
-```
-
-**Expected results:**
-- All requests complete successfully (if under rate limit)
-- Total time remains relatively constant
-- Server handles high concurrency gracefully
-- Request counter remains accurate
-
----
-
-## Directory Listing with Request Counts
-
-The directory listing now displays request counts for each file:
-
-### Enhanced Listing Features
-
-```python
-def _minimal_listing_html(req_path: str, abs_dir: str) -> bytes:
-    # ... existing code ...
-    
-    # For each file/directory
-    for name in entries:
-        path = os.path.join(abs_dir, name)
-        count = COUNTS.get(path, 0)  # Get request count
-        
-        # Display in table
-        lines.append(
-            f"<tr><td class='{row_class}'><a href='{href}'>{name}</a></td>"
-            f"<td class='size'>{size}</td>"
-            f"<td class='modified'>{mtime}</td>"
-            f"<td class='count'>{count}</td></tr>"
-        )
-```
-
-**Listing includes:**
-- File/directory name (clickable link)
-- Size (human-readable)
-- Last modified date/time
-- **Request count** (new feature)
-
-### Visual Example
-
-```
-======================================================================
-// /
-directory listing, implemented by Ilico Artemie (Faf-231)
-======================================================================
-
-← parent directory
-
-NAME               SIZE    MODIFIED          REQUESTS
-[FILE] index.html   3.2 KB  2025-01-15 14:23     47
-[FILE] culture.jpg  156 KB  2025-01-15 14:23     23
-[DIR]  topsecret/   —       2025-01-15 14:23     12
-[FILE] room.pdf     2.1 MB  2025-01-15 14:23      8
-```
-
----
-
-## Thread Safety Analysis
-
-### Critical Sections
-
-The server has two main critical sections that require synchronization:
-
-**1. Request Counter:**
-```python
-with COUNTS_LOCK:
-    current = COUNTS.get(path_key, 0)
-    time.sleep(0.1)
-    COUNTS[path_key] = current + 1
-```
-
-**2. Rate Limiting:**
-```python
-with requests_lock:
-    if ip not in client_requests:
-        client_requests[ip] = []
-    timestamps = client_requests[ip]
-    client_requests[ip] = [t for t in timestamps if now - t < TIME_WINDOW]
-    if len(client_requests[ip]) < REQUESTS_PER_SECOND:
-        client_requests[ip].append(now)
-        return True
-    return False
-```
-
-### Why Locks Are Necessary
-
-**Without locks:**
-- Multiple threads read and write shared data simultaneously
-- Read-modify-write operations are not atomic
-- Lost updates occur
-- Data corruption possible
-
-**With locks:**
-- Mutual exclusion guarantees
-- Only one thread in critical section at a time
-- All operations appear atomic from outside
-- Data integrity maintained
-
-### Lock Granularity
-
-**Fine-grained locking (current approach):**
-- Separate locks for counters and rate limiting
-- Better concurrency (non-conflicting operations proceed in parallel)
-- More complex to reason about
-
-**Coarse-grained locking (alternative):**
-- Single global lock for all shared data
-- Simpler implementation
-- Reduced concurrency (serializes all critical sections)
-
-The current implementation uses fine-grained locking for optimal performance.
-
----
-
-## Testing Script Details
-
-### request_test.py Features
-
-The testing script provides comprehensive concurrent request testing:
-
-```python
-def make_request(url: str, request_id: int, results: List, lock: threading.Lock):
-    start_time = time.time()
-    try:
-        with urllib.request.urlopen(url, timeout=120) as response:
-            _ = response.read()
-            duration = time.time() - start_time
-            status = response.status
-            result = (request_id, duration, True, f"HTTP {status}")
-    except urllib.error.HTTPError as e:
-        duration = time.time() - start_time
-        result = (request_id, duration, False, f"HTTP {e.code} Error")
-    # ... exception handling ...
-    
-    with lock:
-        results.append(result)
-```
-
-**Key features:**
-- Measures individual request timing
-- Captures HTTP status codes
-- Handles errors gracefully
-- Thread-safe result collection
-
-### Usage Examples
-
-**Basic concurrent test:**
-```bash
-python request_test.py localhost 8010 /index.html 10
-```
-
-**With request spacing:**
-```bash
-python request_test.py localhost 8010 /culture.jpg 50 0.02
-# 50 requests with 20ms between submissions
-```
-
-**Different endpoints:**
-```bash
-# HTML page
-python request_test.py localhost 8010 / 20
-
-# Image file
-python request_test.py localhost 8010 /culture.jpg 30
-
-# PDF document
-python request_test.py localhost 8010 /room.pdf 15
-
-# Subdirectory
-python request_test.py localhost 8010 /topsecret/ 25
-```
 
 ### Output Interpretation
 
@@ -753,13 +526,6 @@ curl http://localhost:8010/
 
 **Expected:** Counter shows 20 requests (no lost updates)
 
-### Test 3: Rate Limiting - Under Limit
-```bash
-# 80 requests with 15ms spacing ≈ 66 req/s
-python request_test.py localhost 8010 /index.html 80 0.015
-```
-
-**Expected:** All 80 requests succeed (under 100 req/s limit)
 
 ### Test 4: Rate Limiting - Over Limit
 ```bash
